@@ -30,8 +30,10 @@ All modules are loaded via `require()` and typically return a table of functions
 - Starts disabled by default, toggleable via HyperMode (Ctrl+Cmd+Space → t)
 
 **WindowManagement** (`WindowManagement.lua`)
-- Delegates actual window positioning to Divvy (third-party app)
-- Functions send keystroke events to trigger Divvy's hotkeys (Ctrl+Cmd+Alt + hjkliunmfd)
+- Uses macOS native tiling: each action selects the frontmost app's `Window > Move & Resize` (or `Window > Fill`/`Center`) menu item via `app:selectMenuItem()`, keeping Apple's animation and margins
+- Works in apps that swallow the fn+Ctrl+arrow defaults (Electron reads fn+Ctrl+Up/Down as Ctrl+PageUp/PageDown); the Apple defaults themselves are left untouched
+- Falls back to `win:setFrame()` with a 10pt gap (matching Apple's margins) when the app has no such menu item (`selectMenuItem` returns nil, e.g. emacs-mac on macOS 27)
+- `selectMenuItem` only tiles the frontmost app's window: on a background app it returns true and does nothing
 - Also includes custom CMD+Alt+H: hide windows covered by frontmost window (screen and space aware)
 
 **ConfigWatcher** (`ConfigWatcher.lua`)
