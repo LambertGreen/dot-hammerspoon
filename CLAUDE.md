@@ -27,7 +27,14 @@ All modules are loaded via `require()` and typically return a table of functions
 - Uses `hs.eventtap` to intercept keyboard events
 - Has app exclusion filters for VMs and remote desktop apps (VirtualBox, Parallels, Screen Sharing, etc.)
 - Special workaround for NoMachine due to bad window behavior
-- Starts disabled by default, toggleable via HyperMode (Ctrl+Cmd+Space → t)
+- Starts disabled by default (off for SecureInput / games), toggleable via HyperMode (Ctrl+Cmd+Space → t)
+- Relies on the OS mapping Caps Lock → Control (onetimesetup_osx `lgreen_onetimesetup_macos_capslock_control`)
+
+**RightCmdLayer** (`RightCmdLayer.lua`)
+- Right Cmd is a layer key, not Command: while held (Left Cmd up), h/j/k/l become arrows (Shift/Alt pass through)
+- Unmapped keys under Right Cmd are swallowed; Left Cmd is untouched
+- Rewrites events in place (keyDown + keyUp tap); no tap/hold timing
+- Starts enabled, toggleable via HyperMode (Ctrl+Cmd+Space → r); add keys to the `layer` table
 
 **WindowManagement** (`WindowManagement.lua`)
 - Uses macOS native tiling: each action selects the frontmost app's `Window > Move & Resize` (or `Window > Fill`/`Center`) menu item via `app:selectMenuItem()`, keeping Apple's animation and margins

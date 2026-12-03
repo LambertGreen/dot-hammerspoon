@@ -12,6 +12,8 @@ spoon.SpoonInstall.use_syncinstall = true
 
 -- Enable ControlTapToEscape with toggle functionality first
 controlToEscape = require('ControlTapToEscape')
+-- Right Cmd = layer key (hjkl arrows; unmapped keys swallowed). Before HyperMode, which binds its toggle.
+rightCmdLayer = require('RightCmdLayer')
 
 require('HyperMode')
 require('ConfigWatcher')

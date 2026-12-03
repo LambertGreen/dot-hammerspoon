@@ -1,6 +1,7 @@
 -- Makes the Control key double up as an Escape key.
 -- Works well together with mapping the Capslock key to Control key.
---    Capslock can be mapped to Control using OS Preferences or Karabiner Elements.
+--    Capslock is mapped to Control by the OS modifier mapping, automated in
+--    configs/onetimesetup_osx (lgreen_onetimesetup_macos_capslock_control).
 --
 -- From: https://gist.github.com/zcmarine/f65182fe26b029900792fa0b59f09d7f
 
@@ -189,7 +190,9 @@ exclusionFilter:subscribe(activateEvents, on_exclusion_activated)
 exclusionFilter:subscribe(deactivateEvents, on_exclusion_deactivated)
 inclusionFilter:subscribe(activateEvents, on_inclusion_activated)
 
--- Start disabled by default (can be toggled with keybind)
+-- Start disabled by default (toggle with Hyper -> t): it gets switched off for
+-- SecureInput and some games. Caps Lock -> Control does not depend on it: that is the
+-- OS modifier mapping (onetimesetup: lgreen_onetimesetup_macos_capslock_control).
 -- enable()
 
 return obj
