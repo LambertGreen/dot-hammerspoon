@@ -3,6 +3,7 @@
 -- While enabled and Right Cmd is held (Left Cmd up):
 --   * keys in `layer` are rewritten in place (h/j/k/l -> arrows); Shift/Alt/Ctrl
 --     held alongside pass through, so Shift+RCmd+h selects left, Alt+RCmd+h jumps a word
+--   * Space sends Ctrl-Opt-Shift-Cmd-Space (Spotlight; see onetimesetup_osx)
 --   * every other key is swallowed: Right Cmd never acts as Command
 -- Left Cmd is untouched (Cmd+H still hides the app).
 --
@@ -22,12 +23,20 @@ local CMD_BITS = masks.command | masks.deviceRightCommand | masks.deviceLeftComm
 -- Bits real arrow-key events carry; some apps (Cocoa text views) look for them.
 local ARROW_BITS = masks.secondaryFn | masks.numericPad
 
--- keycode -> {keycode = target, raw = extra raw flag bits}
+-- The hyper chord: bound to system shortcuts nobody types by hand.
+local HYPER_MODS = {'ctrl', 'alt', 'shift', 'cmd'}
+local HYPER_BITS = masks.control | masks.alternate | masks.shift
+
+-- keycode -> {keycode = target, raw = extra raw flag bits}  (rewritten in place)
+--         or {action = fn}  (key swallowed; fn runs once per press, not on repeat)
 local layer = {
     [kc.h] = {keycode = kc.left,  raw = ARROW_BITS},
     [kc.j] = {keycode = kc.down,  raw = ARROW_BITS},
     [kc.k] = {keycode = kc.up,    raw = ARROW_BITS},
     [kc.l] = {keycode = kc.right, raw = ARROW_BITS},
+    -- Spotlight: onetimesetup_osx (lgreen_onetimesetup_macos_spotlight_hotkey) binds
+    -- "Show Spotlight search" to Ctrl-Opt-Shift-Cmd-Space; Alfred keeps Cmd-Space.
+    [kc.space] = {action = function() hs.eventtap.keyStroke(HYPER_MODS, 'space') end},
 }
 obj.layer = layer
 
@@ -62,11 +71,27 @@ local function on_key(evt)
         end
     end
 
-    if not right_cmd_only(evt:rawFlags()) then
+    local raw = evt:rawFlags()
+    if not right_cmd_only(raw) then
+        return false
+    end
+    -- Our own posted hyper chord (an `action`) passes through, even if the posted
+    -- event inherits the still-held Right Cmd bit; else it would loop.
+    if (raw & HYPER_BITS) == HYPER_BITS then
         return false
     end
 
     local target = layer[code]
+    if target and target.action then
+        if is_down then
+            swallowed[code] = true
+            if evt:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat) == 0 then
+                -- Post outside the tap callback: keyStroke blocks between down and up.
+                hs.timer.doAfter(0, target.action)
+            end
+        end
+        return true
+    end
     if target then
         if is_down then rewritten[code] = target end
         rewrite(evt, target)

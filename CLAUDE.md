@@ -32,6 +32,8 @@ All modules are loaded via `require()` and typically return a table of functions
 
 **RightCmdLayer** (`RightCmdLayer.lua`)
 - Right Cmd is a layer key, not Command: while held (Left Cmd up), h/j/k/l become arrows (Shift/Alt pass through)
+- Right Cmd+Space sends Ctrl+Opt+Shift+Cmd+Space, which onetimesetup_osx (`lgreen_onetimesetup_macos_spotlight_hotkey`) binds to Spotlight; Alfred keeps Cmd+Space
+- `layer` entries either rewrite in place (`{keycode, raw}`) or run an action (`{action = fn}`, once per press, posted via `hs.timer.doAfter(0, …)`)
 - Unmapped keys under Right Cmd are swallowed; Left Cmd is untouched
 - Rewrites events in place (keyDown + keyUp tap); no tap/hold timing
 - Starts enabled, toggleable via HyperMode (Ctrl+Cmd+Space → r); add keys to the `layer` table
