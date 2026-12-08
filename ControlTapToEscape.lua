@@ -48,7 +48,9 @@ on_control_down = function(evt)
     end
 
     prev_modifiers = curr_modifiers
-    return true
+    -- Observe only: returning true would delete every modifier change (⇧⌃⌥⌘ down/up)
+    -- for all apps and taps after us, e.g. BetterCmdTab never sees ⌘ released.
+    return false
 end
 
 on_non_modifier_down = function(evt)
