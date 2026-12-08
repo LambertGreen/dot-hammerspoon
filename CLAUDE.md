@@ -55,10 +55,6 @@ All modules are loaded via `require()` and typically return a table of functions
 - Overrides CMD+Q to require double-press within 1.5 seconds
 - Prevents accidental application quits
 
-**ShowKeys** (`ShowKeys.lua`)
-- Toggle with Ctrl+Cmd+Shift+P
-- Displays on-screen popup showing pressed keys (useful for demos/screencasts)
-
 ### Spoons
 Spoons are Hammerspoon plugins/libraries installed in `Spoons/` directory:
 - **SpoonInstall** - Package manager for Spoons
@@ -102,6 +98,7 @@ Several modules are kept but not loaded in `init.lua`:
 - ShiftToBrackets - User decided to learn proper touch typing
 - Readline - macOS has built-in readline bindings
 - RightCmdLayer, ControlTapToEscape (`deprecated/`) - merged into Keyboard (two taps with separate modifier state clashed)
+- ShowKeys (`deprecated/`) - keypress alerts on Ctrl+Cmd+Shift+P; KeyCastr (Toggles picker) does it better, and its tap jumped ahead of Keyboard's
 
 These remain in the repo for reference but are commented out in `init.lua`.
 

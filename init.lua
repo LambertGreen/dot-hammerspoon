@@ -26,8 +26,6 @@ toggles:app('KeyCastr', {keywords = 'keys screencast demo', closeWindows = true}
 
 require('HyperMode')
 require('ConfigWatcher')
--- TODO Add keybinding in HyperMode for ShowKeys functionality
-require('ShowKeys')
 require('AppWatcher')
 require('SafeQuit')
 require('hide-covered-windows')
