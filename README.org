@@ -28,8 +28,13 @@ rm SpoonInstall.spoon.zip
 ** =HyperMode=
 An alternative to using a =HyperKey=. Inspired by =Doom Emacs=/=Spacemacs= keybinds.
 
-** =ControlTapToEscape=
-This script helps facilitate using the =Capslock= key as combo key i.e. =Control= when used with another key, else =Escape= if tapped. It is expected that the system keyboard configuration option is used to rebind =Capslock= to =Control=.
+** =Keyboard=
+One event tap for all key remapping, so the parts share one view of the modifiers:
+- =Right ⌘= is a combo key: hold + =h/j/k/l= = real arrows (combine with any modifier); hold + any other key = =Hyper= (⌃⌥⇧⌘) + that key; tap alone = the =HyperMode= leader.
+- =Control= tapped alone = =Escape= (with =Capslock= rebound to =Control= by the OS).
+- Remote-desktop / VM apps in front get every key untouched.
+Tests: ~hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Keyboard_test.lua')"~.
+Replaces =RightCmdLayer= and =ControlTapToEscape= (now in =deprecated/=).
 
 ** =Brackets=
 Brackets are hard to type without ever making errors, so why not use those large =Shift= keys. Tapping =LShift= will output ~[~ and tapping =RShift= will output ~]~.

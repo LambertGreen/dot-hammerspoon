@@ -18,25 +18,21 @@ All modules are loaded via `require()` and typically return a table of functions
 
 **HyperMode** (`HyperMode.lua`)
 - Implements a modal keyboard system using RecursiveBinder Spoon
-- Hyper key: Ctrl+Cmd+Space
+- Leader: Ctrl+Cmd+Space, or tap Right Cmd alone (Keyboard)
 - Creates nested keybinding menus for window management, app switching, mission control, etc.
 - Depends on: WindowManagement, MousePointer, Application, MissionControl modules
 
-**ControlTapToEscape** (`ControlTapToEscape.lua`)
-- Maps Control key tap (press and release with no other keys) to Escape
-- Uses `hs.eventtap` to intercept keyboard events
-- Has app exclusion filters for VMs and remote desktop apps (VirtualBox, Parallels, Screen Sharing, etc.)
-- Special workaround for NoMachine due to bad window behavior
-- Starts disabled by default (off for SecureInput / games), toggleable via HyperMode (Ctrl+Cmd+Space → t)
-- Relies on the OS mapping Caps Lock → Control (onetimesetup_osx `lgreen_onetimesetup_macos_capslock_control`)
-
-**RightCmdLayer** (`RightCmdLayer.lua`)
-- Right Cmd is a layer key, not Command: while held (Left Cmd up), h/j/k/l become arrows (Shift/Alt pass through)
-- Right Cmd+Space sends Ctrl+Opt+Shift+Cmd+Space, which onetimesetup_osx (`lgreen_onetimesetup_macos_spotlight_hotkey`) binds to Spotlight; Alfred keeps Cmd+Space
-- `layer` entries either rewrite in place (`{keycode, raw}`) or run an action (`{action = fn}`, once per press, posted via `hs.timer.doAfter(0, …)`)
-- Unmapped keys under Right Cmd are swallowed; Left Cmd is untouched
-- Rewrites events in place (keyDown + keyUp tap); no tap/hold timing
-- Starts enabled, toggleable via HyperMode (Ctrl+Cmd+Space → r); add keys to the `layer` table
+**Keyboard** (`Keyboard.lua`) — the only key-remapping event tap; one modifier state for everything
+- Right Cmd is a combo key and is invisible to every app/tap after ours (its flagsChanged is dropped, its bits stripped):
+  - hold + h/j/k/l → real arrows, rewritten in place (keeps repeat and keyUp pairing); Shift/Alt/Ctrl and Left Cmd combine (Ctrl+← switches Space, Cmd+← line start)
+  - hold + any other key → Hyper (Ctrl+Opt+Shift+Cmd) + that key, posted as new events tagged with `eventSourceUserData` so the tap lets them through. Right Cmd+Space = Hyper+Space = Spotlight (onetimesetup_osx `lgreen_onetimesetup_macos_spotlight_hotkey`); Alfred keeps Cmd+Space
+  - tap alone (< 0.3 s, nothing else pressed) → HyperMode's leader menu (`keyboard.setLeader`)
+- Control tapped alone (< 0.5 s) → Escape. Modifier events are observed, never dropped (dropping them hid ⌘-release from BetterCmdTab). Starts disabled; HyperMode → t. Relies on the OS mapping Caps Lock → Control (`lgreen_onetimesetup_macos_capslock_control`)
+- Remote desktop / VM app frontmost (`REMOTE` list, by app name) → every key passes through untouched
+- Watchdog: re-enables the tap if macOS disables it; re-heads it (stop + start) on app launch and every 30 s when idle, because the newest tap runs first and later apps (KeyCastr, BetterCmdTab) would otherwise see raw keys. Logs Secure Input on/off
+- Toggles: HyperMode → r (layer), → t (ctrl→escape). Globals `keyboard`, `rightCmdLayer`, `controlToEscape` are set in `init.lua`
+- Tests: `hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Keyboard_test.lua')"` feeds synthetic events to `keyboard._onEvent` (posting and deferral swapped for recorders)
+- Chain order check: `swift ~/dev/my/dotfiles/scripts/macos/list-event-taps.swift`
 
 **WindowManagement** (`WindowManagement.lua`)
 - Uses macOS native tiling: each action selects the frontmost app's `Window > Move & Resize` (or `Window > Fill`/`Center`) menu item via `app:selectMenuItem()`, keeping Apple's animation and margins
@@ -90,7 +86,7 @@ return obj
 Many modules use `hs.eventtap`, `hs.window.filter`, or `hs.pathwatcher` to monitor system events. These must be started with `:start()` and can be stopped with `:stop()`.
 
 ### Application Exclusions
-ControlTapToEscape uses `hs.window.filter` with both exclusion and inclusion filters. When adding remote desktop or VM apps, add to both filters.
+Keyboard keeps one `REMOTE` list of remote-desktop / VM app names (checked on app activation). Add new remote clients there.
 
 ## Disabled/Deprecated Modules
 
@@ -99,6 +95,7 @@ Several modules are kept but not loaded in `init.lua`:
 - UrlRouter - Doesn't work well with multiple Chrome profiles
 - ShiftToBrackets - User decided to learn proper touch typing
 - Readline - macOS has built-in readline bindings
+- RightCmdLayer, ControlTapToEscape (`deprecated/`) - merged into Keyboard (two taps with separate modifier state clashed)
 
 These remain in the repo for reference but are commented out in `init.lua`.
 

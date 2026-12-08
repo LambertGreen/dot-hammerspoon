@@ -53,4 +53,7 @@ hyper[key("m", "mission-control")] = missionControl
 hyper[key("t", "toggle-control-to-escape")] = controlToEscape.toggle
 hyper[key("r", "toggle-right-cmd-layer")] = rightCmdLayer.toggle
 
-hs.hotkey.bind(hyperMod, hyperKey, spoon.RecursiveBinder.recursiveBind(hyper))
+local leader = spoon.RecursiveBinder.recursiveBind(hyper)
+hs.hotkey.bind(hyperMod, hyperKey, leader)
+-- A lone tap of Right Cmd opens the same menu (Keyboard.lua)
+keyboard.setLeader(leader)

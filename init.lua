@@ -10,10 +10,11 @@ hs.ipc.cliInstall()
 hs.loadSpoon("SpoonInstall")
 spoon.SpoonInstall.use_syncinstall = true
 
--- Enable ControlTapToEscape with toggle functionality first
-controlToEscape = require('ControlTapToEscape')
--- Right Cmd = layer key (hjkl arrows; unmapped keys swallowed). Before HyperMode, which binds its toggle.
-rightCmdLayer = require('RightCmdLayer')
+-- One keyboard tap: Right Cmd combo key (hjkl arrows / Hyper / tap = leader) + Ctrl tap -> Escape.
+-- Before HyperMode, which binds the toggles and hands over the leader.
+keyboard = require('Keyboard')
+controlToEscape = keyboard.ctrlEscape
+rightCmdLayer = keyboard.layer
 
 require('HyperMode')
 require('ConfigWatcher')
