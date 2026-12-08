@@ -35,7 +35,7 @@ hsConsole[key("r", "reload config")] = hs.reload
 
 missionControl = {}
 missionControl[key("n", "toggle-notifications")] = mc.toggleNotificationCenter
-missionControl[key("d", "toggle-dnd")] = mc.toggleDoNotDisturb
+missionControl[key("d", "toggle-dnd")] = toggles:flipper('Do Not Disturb')
 missionControl[key("k", "show-mission-control")] = mc.showMissionControl
 missionControl[key("j", "show-applications")] = mc.showApplications
 missionControl[key("h", "left-space")] = mc.moveLeftSpace
@@ -50,8 +50,11 @@ hyper[key("q", "kill app")] = app.appKill9
 hyper[key("p", "move mouse")] = mouse.movePointerToOtherScreen
 hyper[key("c", "console")] = hsConsole
 hyper[key("m", "mission-control")] = missionControl
-hyper[key("t", "toggle-control-to-escape")] = controlToEscape.toggle
-hyper[key("r", "toggle-right-cmd-layer")] = rightCmdLayer.toggle
+-- Toggles (Toggles.lua registry, set up in init.lua): Space = picker with live state; letters = frequent ones
+hyper[key("space", "toggles…")] = function() toggles:show() end
+hyper[key("t", "toggle-control-to-escape")] = toggles:flipper('Control-to-Escape')
+hyper[key("r", "toggle-right-cmd-layer")] = toggles:flipper('Right-Cmd layer')
+hyper[key("k", "toggle-keycastr")] = toggles:flipper('KeyCastr')
 
 local leader = spoon.RecursiveBinder.recursiveBind(hyper)
 hs.hotkey.bind(hyperMod, hyperKey, leader)

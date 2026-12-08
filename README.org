@@ -36,6 +36,13 @@ One event tap for all key remapping, so the parts share one view of the modifier
 Tests: ~hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Keyboard_test.lua')"~.
 Replaces =RightCmdLayer= and =ControlTapToEscape= (now in =deprecated/=).
 
+** =Toggles=
+One registry of on/off switches (Ctrl→Esc, Right-⌘ layer, Do Not Disturb, KeyCastr), registered in =init.lua=.
+- Leader → =Space=: a picker that shows each toggle's live state (● on, ○ off, ◌ unknown) and matches space-separated words in any order, like Consult's orderless. =Return= flips the selected toggle.
+- Leader letters for the frequent ones: =t= Ctrl→Esc, =r= layer, =k= KeyCastr, =m d= DND.
+- A new toggle is one line: ~toggles:app('Name')~ (on = running), ~toggles:feature('Label', f)~, or ~toggles:add{name=…, get=…, set=…}~.
+Tests: ~hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Toggles_test.lua')"~.
+
 ** =Brackets=
 Brackets are hard to type without ever making errors, so why not use those large =Shift= keys. Tapping =LShift= will output ~[~ and tapping =RShift= will output ~]~.
 

@@ -16,6 +16,14 @@ keyboard = require('Keyboard')
 controlToEscape = keyboard.ctrlEscape
 rightCmdLayer = keyboard.layer
 
+-- Toggles: one registry, shown with live state in the leader's picker (leader → Space).
+-- A new toggle is one line here; give it a leader letter in HyperMode only if it's frequent.
+toggles = require('Toggles').new()
+toggles:feature('Control-to-Escape', keyboard.ctrlEscape, {keywords = 'ctrl esc keyboard'})
+toggles:feature('Right-Cmd layer', keyboard.layer, {keywords = 'rcmd arrows hyper keyboard'})
+toggles:add({name = 'Do Not Disturb', keywords = 'dnd focus', toggle = require('MissionControl').toggleDoNotDisturb})
+toggles:app('KeyCastr', {keywords = 'keys screencast demo', closeWindows = true})  -- it opens Settings on launch
+
 require('HyperMode')
 require('ConfigWatcher')
 -- TODO Add keybinding in HyperMode for ShowKeys functionality

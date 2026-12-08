@@ -30,9 +30,15 @@ All modules are loaded via `require()` and typically return a table of functions
 - Control tapped alone (< 0.5 s) → Escape. Modifier events are observed, never dropped (dropping them hid ⌘-release from BetterCmdTab). Starts enabled; HyperMode → t toggles. Relies on the OS mapping Caps Lock → Control (`lgreen_onetimesetup_macos_capslock_control`)
 - Remote desktop / VM app frontmost (`REMOTE` list, by app name) → every key passes through untouched
 - Watchdog: re-enables the tap if macOS disables it; re-heads it (stop + start) on app launch and every 30 s when idle, because the newest tap runs first and later apps (KeyCastr, BetterCmdTab) would otherwise see raw keys. Logs Secure Input on/off
-- Toggles: HyperMode → r (layer), → t (ctrl→escape). Globals `keyboard`, `rightCmdLayer`, `controlToEscape` are set in `init.lua`
+- Toggles: registered in the Toggles registry (HyperMode → r layer, → t ctrl→escape). Globals `keyboard`, `rightCmdLayer`, `controlToEscape` are set in `init.lua`
 - Tests: `hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Keyboard_test.lua')"` feeds synthetic events to `keyboard._onEvent` (posting and deferral swapped for recorders)
 - Chain order check: `swift ~/dev/my/dotfiles/scripts/macos/list-event-taps.swift`
+
+**Toggles** (`Toggles.lua`): one registry of on/off switches, global `toggles`, registered in `init.lua` before HyperMode
+- Entry: `{name, get, set}` (state readable) or `{name, toggle}` (blind, e.g. DND); optional `keywords` for the picker
+- Helpers: `toggles:app(name, {closeWindows})` (on = running; launch / quit; `closeWindows` closes a settings window the app opens at launch, as KeyCastr does), `toggles:feature(label, f)` (Keyboard's `{isEnabled, enable, disable}`)
+- Front ends: HyperMode → Space = `toggles:show()`, an `hs.chooser` with live ●/○/◌ state and an orderless filter (space-separated terms, any order); letter keys use `toggles:flipper(name)`. Every flip alerts the new state
+- Tests: `hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Toggles_test.lua')"`: fresh registry with fake switches and a stubbed app API, plus checks on the live registry
 
 **WindowManagement** (`WindowManagement.lua`)
 - Uses macOS native tiling: each action selects the frontmost app's `Window > Move & Resize` (or `Window > Fill`/`Center`) menu item via `app:selectMenuItem()`, keeping Apple's animation and margins
@@ -70,8 +76,8 @@ Spoons are Hammerspoon plugins/libraries installed in `Spoons/` directory:
 - Close: Ctrl+Cmd+Space → c → c
 - Console shows logs from `hs.logger` instances (set levels with `hs.logger.defaultLogLevel`)
 
-### No Build/Test Commands
-Hammerspoon config has no build, lint, or test pipeline. Testing is manual via reload and usage.
+### Tests
+No build or lint. Tests live in `tests/` and run inside Hammerspoon via IPC: `hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/<Module>_test.lua')"` (Keyboard, Toggles). Reload first with `hs -c "hs.reload()"` (its transport error is expected). Real-key behaviour still needs a hand test.
 
 ## Important Patterns
 
