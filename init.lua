@@ -17,7 +17,7 @@ controlToEscape = keyboard.ctrlEscape
 rightCmdLayer = keyboard.layer
 
 -- Toggles: one registry, shown with live state in the leader's picker (leader → Space).
--- A new toggle is one line here; give it a leader letter in HyperMode only if it's frequent.
+-- A new toggle is one line here; the picker lists it automatically.
 toggles = require('Toggles').new()
 toggles:feature('Control-to-Escape', keyboard.ctrlEscape, {keywords = 'ctrl esc keyboard'})
 toggles:feature('Right-Cmd layer', keyboard.layer, {keywords = 'rcmd arrows hyper keyboard'})

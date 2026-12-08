@@ -27,17 +27,17 @@ All modules are loaded via `require()` and typically return a table of functions
   - hold + h/j/k/l → real arrows, rewritten in place (keeps repeat and keyUp pairing); Shift/Alt/Ctrl and Left Cmd combine (Ctrl+← switches Space, Cmd+← line start)
   - hold + any other key → Hyper (Ctrl+Opt+Shift+Cmd) + that key, posted as new events tagged with `eventSourceUserData` so the tap lets them through. Right Cmd+Space = Hyper+Space = Spotlight (onetimesetup_osx `lgreen_onetimesetup_macos_spotlight_hotkey`); Alfred keeps Cmd+Space
   - tap alone (< 0.3 s, nothing else pressed) → HyperMode's leader menu (`keyboard.setLeader`)
-- Control tapped alone (< 0.5 s) → Escape. Modifier events are observed, never dropped (dropping them hid ⌘-release from BetterCmdTab). Starts enabled; HyperMode → t toggles. Relies on the OS mapping Caps Lock → Control (`lgreen_onetimesetup_macos_capslock_control`)
+- Control tapped alone (< 0.5 s) → Escape. Modifier events are observed, never dropped (dropping them hid ⌘-release from BetterCmdTab). Starts enabled; toggled from the Toggles picker. Relies on the OS mapping Caps Lock → Control (`lgreen_onetimesetup_macos_capslock_control`)
 - Remote desktop / VM app frontmost (`REMOTE` list, by app name) → every key passes through untouched
 - Watchdog: re-enables the tap if macOS disables it; re-heads it (stop + start) on app launch and every 30 s when idle, because the newest tap runs first and later apps (KeyCastr, BetterCmdTab) would otherwise see raw keys. Logs Secure Input on/off
-- Toggles: registered in the Toggles registry (HyperMode → r layer, → t ctrl→escape). Globals `keyboard`, `rightCmdLayer`, `controlToEscape` are set in `init.lua`
+- Toggles: registered in the Toggles registry (leader → Space picker). Globals `keyboard`, `rightCmdLayer`, `controlToEscape` are set in `init.lua`
 - Tests: `hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Keyboard_test.lua')"` feeds synthetic events to `keyboard._onEvent` (posting and deferral swapped for recorders)
 - Chain order check: `swift ~/dev/my/dotfiles/scripts/macos/list-event-taps.swift`
 
 **Toggles** (`Toggles.lua`): one registry of on/off switches, global `toggles`, registered in `init.lua` before HyperMode
 - Entry: `{name, get, set}` (state readable) or `{name, toggle}` (blind, e.g. DND); optional `keywords` for the picker
 - Helpers: `toggles:app(name, {closeWindows})` (on = running; launch / quit; `closeWindows` closes a settings window the app opens at launch, as KeyCastr does), `toggles:feature(label, f)` (Keyboard's `{isEnabled, enable, disable}`)
-- Front ends: HyperMode → Space = `toggles:show()`, an `hs.chooser` with live ●/○/◌ state and an orderless filter (space-separated terms, any order); letter keys use `toggles:flipper(name)`. Every flip alerts the new state
+- Front ends: HyperMode → Space = `toggles:show()`, an `hs.chooser` with live ●/○/◌ state and an orderless filter (space-separated terms, any order); `toggles:flipper(name)` makes a hotkey function (Mission Control → d uses it for DND). Every flip alerts the new state
 - Tests: `hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Toggles_test.lua')"`: fresh registry with fake switches and a stubbed app API, plus checks on the live registry
 
 **WindowManagement** (`WindowManagement.lua`)

@@ -39,7 +39,7 @@ Replaces =RightCmdLayer= and =ControlTapToEscape= (now in =deprecated/=).
 ** =Toggles=
 One registry of on/off switches (Ctrl→Esc, Right-⌘ layer, Do Not Disturb, KeyCastr), registered in =init.lua=.
 - Leader → =Space=: a picker that shows each toggle's live state (● on, ○ off, ◌ unknown) and matches space-separated words in any order, like Consult's orderless. =Return= flips the selected toggle.
-- Leader letters for the frequent ones: =t= Ctrl→Esc, =r= layer, =k= KeyCastr, =m d= DND.
+- No per-toggle letters on the main leader menu (DND also keeps =m d= in Mission Control).
 - A new toggle is one line: ~toggles:app('Name')~ (on = running), ~toggles:feature('Label', f)~, or ~toggles:add{name=…, get=…, set=…}~.
 Tests: ~hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Toggles_test.lua')"~.
 
