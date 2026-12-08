@@ -27,7 +27,7 @@ All modules are loaded via `require()` and typically return a table of functions
   - hold + h/j/k/l → real arrows, rewritten in place (keeps repeat and keyUp pairing); Shift/Alt/Ctrl and Left Cmd combine (Ctrl+← switches Space, Cmd+← line start)
   - hold + any other key → Hyper (Ctrl+Opt+Shift+Cmd) + that key, posted as new events tagged with `eventSourceUserData` so the tap lets them through. Right Cmd+Space = Hyper+Space = Spotlight (onetimesetup_osx `lgreen_onetimesetup_macos_spotlight_hotkey`); Alfred keeps Cmd+Space
   - tap alone (< 0.3 s, nothing else pressed) → HyperMode's leader menu (`keyboard.setLeader`)
-- Control tapped alone (< 0.5 s) → Escape. Modifier events are observed, never dropped (dropping them hid ⌘-release from BetterCmdTab). Starts disabled; HyperMode → t. Relies on the OS mapping Caps Lock → Control (`lgreen_onetimesetup_macos_capslock_control`)
+- Control tapped alone (< 0.5 s) → Escape. Modifier events are observed, never dropped (dropping them hid ⌘-release from BetterCmdTab). Starts enabled; HyperMode → t toggles. Relies on the OS mapping Caps Lock → Control (`lgreen_onetimesetup_macos_capslock_control`)
 - Remote desktop / VM app frontmost (`REMOTE` list, by app name) → every key passes through untouched
 - Watchdog: re-enables the tap if macOS disables it; re-heads it (stop + start) on app launch and every 30 s when idle, because the newest tap runs first and later apps (KeyCastr, BetterCmdTab) would otherwise see raw keys. Logs Secure Input on/off
 - Toggles: HyperMode → r (layer), → t (ctrl→escape). Globals `keyboard`, `rightCmdLayer`, `controlToEscape` are set in `init.lua`

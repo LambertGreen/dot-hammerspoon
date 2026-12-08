@@ -40,7 +40,7 @@ local REMOTE = {
 }
 obj.remoteApps = REMOTE
 
-local features = {layer = true, ctrlEscape = false}  -- ctrl->escape starts off, as before
+local features = {layer = true, ctrlEscape = true}
 local state = {
     rcmd = false, rcmdAt = 0, rcmdUsed = false,
     ctrl = false, ctrlArmed = false, ctrlAt = 0,
