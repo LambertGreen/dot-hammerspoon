@@ -50,11 +50,13 @@ hyper[key("q", "kill app")] = app.appKill9
 hyper[key("p", "move mouse")] = mouse.movePointerToOtherScreen
 hyper[key("c", "console")] = hsConsole
 hyper[key("m", "mission-control")] = missionControl
--- Toggles (Toggles.lua registry, set up in init.lua): Space = picker with live state; letters = frequent ones
-hyper[key("space", "toggles…")] = function() toggles:show() end
-hyper[key("t", "toggle-control-to-escape")] = toggles:flipper('Control-to-Escape')
-hyper[key("r", "toggle-right-cmd-layer")] = toggles:flipper('Right-Cmd layer')
-hyper[key("k", "toggle-keycastr")] = toggles:flipper('KeyCastr')
+-- Toggles (Toggles.lua registry, set up in init.lua): Space = picker with live state; letters = frequent ones.
+-- Labels stay ASCII and short: RecursiveBinder pads by byte count (string.len), so a multibyte char
+-- such as … misaligns the grid, and labels over its entry width get cut with "..".
+hyper[key("space", "toggles")] = function() toggles:show() end
+hyper[key("t", "ctrl-esc")] = toggles:flipper('Control-to-Escape')
+hyper[key("r", "rcmd-layer")] = toggles:flipper('Right-Cmd layer')
+hyper[key("k", "keycastr")] = toggles:flipper('KeyCastr')
 
 local leader = spoon.RecursiveBinder.recursiveBind(hyper)
 hs.hotkey.bind(hyperMod, hyperKey, leader)

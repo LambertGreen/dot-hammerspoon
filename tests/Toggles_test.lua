@@ -88,5 +88,16 @@ check('live: keyboard toggles registered',
       toggles:find('Control-to-Escape') ~= nil and toggles:find('Right-Cmd layer') ~= nil)
 check('live: DND registered (blind)', toggles:find('Do Not Disturb').toggle ~= nil)
 
+-- leader menu labels: ASCII only (RecursiveBinder pads by bytes, so … or → in a label skews the grid)
+local function asciiLabels(tbl, bad)
+    for k, v in pairs(tbl) do
+        if type(k) == 'table' and k[3] and k[3]:find('[\128-\255]') then table.insert(bad, k[3]) end
+        if type(v) == 'table' then asciiLabels(v, bad) end
+    end
+    return bad
+end
+local bad = asciiLabels(hyper, {})
+check('leader labels are ASCII' .. (#bad > 0 and (': ' .. table.concat(bad, ', ')) or ''), #bad == 0)
+
 table.insert(results, string.format('%d checks, %d failed', #results, failed))
 return table.concat(results, '\n')
