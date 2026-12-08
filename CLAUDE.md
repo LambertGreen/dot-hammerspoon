@@ -37,7 +37,7 @@ All modules are loaded via `require()` and typically return a table of functions
 **Toggles** (`Toggles.lua`): one registry of on/off switches, global `toggles`, registered in `init.lua` before HyperMode
 - Entry: `{name, get, set}` (state readable) or `{name, toggle}` (blind, e.g. DND); optional `keywords` for the picker
 - Helpers: `toggles:app(name, {closeWindows})` (on = running; launch / quit; `closeWindows` closes a settings window the app opens at launch, as KeyCastr does), `toggles:feature(label, f)` (Keyboard's `{isEnabled, enable, disable}`)
-- Front ends: HyperMode → Space = `toggles:show()`, an `hs.chooser` with live ●/○/◌ state and an orderless filter (space-separated terms, any order); `toggles:flipper(name)` makes a hotkey function (Mission Control → d uses it for DND). Every flip alerts the new state
+- Front ends: HyperMode → Space = `toggles:show()`, an `hs.chooser` with live ●/○/◌ state and an orderless filter (space-separated terms, any order); Return flips + closes, Tab (an hs.hotkey enabled only while the picker shows) flips + stays (`flipSelected`, refreshes again after 0.8 s since app launch/quit is async); `toggles:flipper(name)` makes a hotkey function (Mission Control → d uses it for DND). Every flip alerts the new state
 - Tests: `hs -c "return dofile(os.getenv('HOME') .. '/.hammerspoon/tests/Toggles_test.lua')"`: fresh registry with fake switches and a stubbed app API, plus checks on the live registry
 
 **WindowManagement** (`WindowManagement.lua`)

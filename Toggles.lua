@@ -130,14 +130,37 @@ function M:choices(query)
     return out
 end
 
+-- Re-render the rows for the current query, keeping the selected row.
+function M:refresh()
+    local c = self.chooser
+    if not (c and c:isVisible()) then return end
+    local row = c:selectedRow()
+    c:choices(self:choices(c:query()))
+    c:selectedRow(row)
+end
+
+-- Tab in the picker: flip the selected row and stay open. App launch / quit is async, so the
+-- state marks refresh now and again shortly after.
+function M:flipSelected()
+    local choice = self.chooser:selectedRowContents()
+    if not (choice and choice.id) then return end
+    self:flip(self.items[choice.id])
+    self:refresh()
+    self.refreshTimer = hs.timer.doAfter(0.8, function() self:refresh() end)
+end
+
 function M:show()
     if not self.chooser then
-        self.chooser = hs.chooser.new(function(choice)
+        self.chooser = hs.chooser.new(function(choice)   -- Return: flip and close
             if choice then self:flip(self.items[choice.id]) end
         end)
-        self.chooser:placeholderText('toggle…')
+        self.chooser:placeholderText('toggle…   ⏎ flip + close   ⇥ flip + stay')
         -- Our own filter replaces the chooser's built-in one.
         self.chooser:queryChangedCallback(function(q) self.chooser:choices(self:choices(q)) end)
+        -- Tab is bound only while the picker is up.
+        self.tabKey = hs.hotkey.new({}, 'tab', function() self:flipSelected() end)
+        self.chooser:showCallback(function() self.tabKey:enable() end)
+        self.chooser:hideCallback(function() self.tabKey:disable() end)
     end
     self.chooser:query('')
     self.chooser:choices(self:choices(''))

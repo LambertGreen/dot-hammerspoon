@@ -82,6 +82,30 @@ local broken = registry()
 broken:add({name = 'Err', get = function() error('boom') end, set = function() end})
 check('a failing get shows unknown, not a crash', broken:choices('')[1].text == '◌ Err')
 
+-- Tab in the picker: flip the selected row, stay open, keep the selection (fake chooser)
+local p = registry()
+local pon = false
+p:add({name = 'A', get = function() return true end, set = function() end})
+p:add({name = 'B', get = function() return pon end, set = function(v) pon = v end})
+local fake = {rows = {}, sel = 2, q = '', shown = true, hidden = false}
+function fake:isVisible() return self.shown end
+function fake:selectedRow(r) if r then self.sel = r end return self.sel end
+function fake:selectedRowContents() return self.rows[self.sel] end
+function fake:query() return self.q end
+function fake:choices(rows) self.rows = rows end
+function fake:hide() self.hidden = true end
+p.chooser = fake
+p:refresh()
+p:flipSelected()
+check('tab flips the selected row', pon == true)
+check('tab re-renders state in place', fake.rows[2].text == '● B')
+check('tab keeps the selection', fake.sel == 2)
+check('tab leaves the picker open', fake.shown and not fake.hidden)
+fake.rows, fake.sel = {}, 1
+p:flipSelected()
+check('tab on an empty list does nothing', pon == true)
+if p.refreshTimer then p.refreshTimer:stop() end
+
 -- the live registry from init.lua
 check('live: KeyCastr registered', toggles and toggles:find('KeyCastr') ~= nil)
 check('live: keyboard toggles registered',
